@@ -11,37 +11,42 @@ let video;
 let hands = [];
 let dotNum = 0 
 
-//if(pinch != null)
 
 let thumbTip = [0,0]
 let indexTip = [0,0]
 
-let pinch = 0 
 let fingerDistance = 0
 
 let shapePoints = []
 let numPoints = 6
+
+let zoom = 0.8;
+let videoPosX = 0;
+let videoPosY = 0;
+let tempX;
+let tempY;
 
 // smoothed copies of the 21 hand keypoints
 let smoothPoints = []
 // how fast the smoothed points catch up (0 = never move, 1 = no smoothing)
 let smoothAmount = 0.7
 
+const myTimeout = setTimeout(testing, 1000);
+
 async function setup() {
   createCanvas(640, 480);
   
   // Load the handPose model asynchronously
-  handPose = await ml5.handPose({maxHands: 1,flipped: true}
-);
+  handPose = await ml5.handPose({maxHands: 1,flipped: true});
+
+  video = await createCapture(VIDEO);
   
-  // Create the webcam video and hide it
-  video = createCapture(VIDEO);
   video.size(640, 480);
   video.hide();
-  
-  // start detecting hands from the webcam video
-  handPose.detectStart(video, gotHands);
 
+  imageMode(CENTER);
+  // start detecting hands from the webcam video
+  
   for(let i = 0; i< numPoints; i++){
     shapePoints[i] = []
     for(let j = 0; j<2; j++){
@@ -54,29 +59,24 @@ async function setup() {
     }
   }
 
-  console.log(shapePoints)
 
 }
 
 function draw() {
+  fill(0);
+  rect(0, 0, width, height);
   // Draw the webcam video
   push()
 
-  scale(-1,1)
-  translate(-width, 0)
+  //
+  translate(width, 1)
+  scale(-1, 1)
  
-  image(video, 0, 0, width, height);
-  pop()
+  image(video, videoPosX, videoPosY, width*zoom, height*zoom);
 
   fill(0)
   noStroke()
 
-  text('dotNum: ' + dotNum, 25,  50)
-  text('finger distance: ' + fingerDistance, 25,  75)
-
-  if(pinch == 1){
-    ellipse(35,100,20)
-  }
   // else{
   //   ellipse(25,150,0)
   // }
@@ -102,71 +102,45 @@ function draw() {
 
       // from here on, use the smoothed point instead of the raw keypoint
       let smoothed = smoothPoints[j]
-      
-      fill(0, 255, 0);
+
 
       if (j == dotNum){
-        fill(255, 0, 0);
+        noFill();
+        stroke(0);
       }
 
       if(j == 4){
         thumbTip = [smoothed.x, smoothed.y]
+        tempX = smoothed.x
+        tempY = smoothed.y
       }
 
       if(j == 8){
-        indexTip = [smoothed.x, smoothed.y]
+        indexTip = [smoothed.x, smoothed.y];
+        videoPosX = width - ((smoothed.x + tempX) / 2)
+        videoPosY = (smoothed.y + tempY) / 2
       }
-      // thumb keypoint = 4, index keypoint = 8
       
-      noStroke();
-      circle(smoothed.x, smoothed.y, 10);
+      
     }
 
-    stroke(255)
-    line(thumbTip[0],thumbTip[1], indexTip[0], indexTip[1]) 
     fingerDistance = dist(thumbTip[0],thumbTip[1], indexTip[0], indexTip[1])
 
-    if(fingerDistance < 25){
-      pinch = 1
-    }
-    else{
-      pinch = 0
-    }
-
+    zoom = map(fingerDistance, 0, 200, 0, 1);
+    pop()
   } 
-  
-  noFill()
-  stroke(255)
-  beginShape()
 
-  for(let i = 0; i< numPoints; i++){
-
-    if(dist(thumbTip[0],thumbTip[1],shapePoints[i][0], shapePoints[i][1]) < 25 && pinch == 1){
-
-      shapePoints[i][0] = thumbTip[0] 
-      shapePoints[i][1] = thumbTip[1] 
-    }
-
-    vertex(shapePoints[i][0], shapePoints[i][1])
-    circle(shapePoints[i][0], shapePoints[i][1], 10)
-
-  
-  }
-
-  endShape(CLOSE)
 
 }
 
 // Callback function for when handPose outputs data
 function gotHands(results) {
   // save the output to the hands variable
+  console.log('gotHands')
   hands = results;
 }
 
-function mousePressed(){
-    dotNum ++
 
-    if(dotNum > 20){
-        dotNum = 0
-    }
+function testing(){
+  handPose.detectStart(video, gotHands);
 }
