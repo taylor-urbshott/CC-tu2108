@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonified Affordances</title>
+
+  <!--
+    Versions are pinned and integrity-checked (SRI) so a compromised or changed CDN file won't run.
+    p5 is pinned to 1.x on purpose: ml5 v1 and the classic p5.sound (PolySynth) both target p5 1.x.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.min.js"
+          integrity="sha384-+4pFSzqrHIcjFoiZQ8s1jUHqNylTGybto+iELDyMA+UQ0UhpTH0B92zF4Bg0mawP"
+          crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/addons/p5.sound.min.js"
+          integrity="sha384-Ozi5ax1b+B/XBCzskytbAcQlgO0fcBp6gBOgS1SNQgR55vMk33RdVPAAAvB/8kA6"
+          crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ml5@1.5.0/dist/ml5.min.js"
+          integrity="sha384-D7ZZ0yfl07IHQ3N/28vIoL1++L71l0OVk0O98JssKBrqla9UL+hoZIyi1Mir1EwU"
+          crossorigin="anonymous"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script src="sketch.js"></script>
+</body>
+</html>
