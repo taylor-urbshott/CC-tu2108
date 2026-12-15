@@ -110,15 +110,19 @@ window.PROJECTS = [
     id: "assignment-7",
     label: "Assignment 7",
     title: "Projection mapping",
-    draft: true,
+    draft: false,
     thumb: "original/assignment7/photos/01.jpg",
     views: [
       {
         name: "Photos",
         gallery: [
-          { src: "original/assignment7/photos/01.jpg", alt: "Describe photo 1" },
-          { src: "original/assignment7/photos/02.jpg", alt: "Describe photo 2" },
-          { src: "original/assignment7/photos/03.jpg", alt: "Describe photo 3" },
+          { src: "original/assignment7/photos/01.jpg", alt: "" },
+          { src: "original/assignment7/photos/02.jpg", alt: "" },
+          { src: "original/assignment7/photos/03.jpg", alt: "" },
+          { src: "original/assignment7/photos/04.jpg", alt: "" },
+          { src: "original/assignment7/photos/05.jpg", alt: "" },
+          { src: "original/assignment7/photos/06.jpg", alt: "" },
+          { src: "original/assignment7/photos/07.jpg", alt: "" },
         ],
       },
     ],
