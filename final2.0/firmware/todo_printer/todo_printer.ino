@@ -157,6 +157,13 @@ void maintainConnection() {
     Serial.println("Wi-Fi connection failed; will retry");
     return;
   }
+  // WiFi.begin() can report success before the router assigns an IP address; connections fail until it does.
+  unsigned long start = millis();
+  while (WiFi.localIP() == IPAddress(0, 0, 0, 0) && millis() - start < 10000) delay(100);
+  if (WiFi.localIP() == IPAddress(0, 0, 0, 0)) {
+    Serial.println("No IP address from the router; will retry");
+    return;
+  }
 
   mqtt.setId(MQTT_CLIENT_ID);
   mqtt.setUsernamePassword(MQTT_USER, MQTT_PASS);
@@ -164,6 +171,9 @@ void maintainConnection() {
   mqtt.print("offline");        // the broker publishes this if the board disappears
   mqtt.endWill();
 
+#ifdef USE_CA_CERT
+  net.setCACert(MQTT_CA_CERT);  // trust EMQX's certificate (from arduino_secrets.h); set once Wi-Fi is up
+#endif
   if (!mqtt.connect(MQTT_HOST, 8883 /* MQTT over TLS */)) {
     Serial.print("Broker connection failed, error ");
     Serial.println(mqtt.connectError());  // -2: TLS/network problem, 4/5: wrong username or password
