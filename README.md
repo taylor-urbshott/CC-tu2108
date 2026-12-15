@@ -1,5 +1,14 @@
 # Taylor Urbshott's Creative Coding Repo
 
+## Who made what
+
+- **`original/`**: all coursework by Taylor Urbshott: sketches, pages, images, firmware. The files are unchanged, only moved into this folder. The site as it was before the redesign is tagged `v1-original`.
+- **Root `index.html` and `assets/`**: the showcase site, built by Claude (Anthropic's AI model) at Taylor's request. It shows Taylor's pages from `original/` in frames and never copies or edits them. The only derived files are smaller web copies of the plotter images (`assets/img/`) and card pictures (`assets/thumbs/`).
+
+To add a project to the showcase, add an entry to `assets/projects.js`. Instructions are at the top of that file.
+
+---
+
 Please use this tempate to create a repository that contains your coursework for Creative Coding this semester. When you are creating a new item in your repository (either notes from a lecture, or a new assignment) please follow these two steps:
 
 1. make a copy of the "template" folder and rename it to match your given activity (week1 or assignment1, for instance). 
