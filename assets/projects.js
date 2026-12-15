@@ -12,6 +12,8 @@
  *           src paths point into /original/, so Taylor's files are never copied.
  *           fit: true centers and scales a fixed-size canvas to the frame.
  *           page: true marks a scrolling page (not a sketch), so it keeps its own layout.
+ *           In a gallery, w and h are optional, and .mp4 or .webm files play as videos.
+ *   draft   true keeps the project off the site until it is ready
  */
 window.PROJECTS = [
   {
@@ -93,6 +95,32 @@ window.PROJECTS = [
     views: [
       { name: "Blob Explorer", src: "original/assignment6/sketch1/", hint: "Click the sketch, then move with W, A, S and D." },
       { name: "Inverted Blob Explorer", src: "original/assignment6/sketch2/", hint: "Click the sketch, then move with W, A, S and D." },
+    ],
+  },
+  /*
+   * ASSIGNMENT 7 TEMPLATE: projection mapping photos.
+   * 1. Put the photos in original/assignment7/photos/ named 01.jpg, 02.jpg, ...
+   *    Resize them first: on a Mac, run `sips -Z 1600 *.jpg` in that folder (about 300 KB each).
+   * 2. Make the gallery list below match your photos, and write a short alt
+   *    text for each one: what is projected, onto what.
+   * 3. Change draft: true to draft: false.
+   * A video can go in the same list as a photo, e.g. { src: ".../walkthrough.mp4", alt: "..." }.
+   */
+  {
+    id: "assignment-7",
+    label: "Assignment 7",
+    title: "Projection mapping",
+    draft: true,
+    thumb: "original/assignment7/photos/01.jpg",
+    views: [
+      {
+        name: "Photos",
+        gallery: [
+          { src: "original/assignment7/photos/01.jpg", alt: "Describe photo 1" },
+          { src: "original/assignment7/photos/02.jpg", alt: "Describe photo 2" },
+          { src: "original/assignment7/photos/03.jpg", alt: "Describe photo 3" },
+        ],
+      },
     ],
   },
   {

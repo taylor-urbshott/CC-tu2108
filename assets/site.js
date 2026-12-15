@@ -2,7 +2,7 @@
  * Showcase behaviour (built by Claude).
  *
  *  1. Field: each project card walks around like an idle creature. It walks,
- *     stops, looks around, turns, and leaves fading footprints.
+ *     stops, looks around and turns.
  *  2. Layout toggle: "Line them up" swaps the field for a plain grid.
  *  3. Sheet: clicking a card opens a dialog that shows Taylor's original pages
  *     in a frame (or an image gallery). The address hash (#assignment-3) opens it,
@@ -14,10 +14,10 @@
 (() => {
   "use strict";
 
-  const projects = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+  // Entries marked draft: true stay off the site until they are ready.
+  const projects = (Array.isArray(window.PROJECTS) ? window.PROJECTS : []).filter((p) => !p.draft);
   const field = document.getElementById("field");
   const list = document.getElementById("critters");
-  const tracksCanvas = document.getElementById("tracks");
   const toggleButtons = document.querySelectorAll(".layout-toggle button");
   const fieldHint = document.getElementById("field-hint");
   const canHover = window.matchMedia("(hover: hover)");
@@ -87,8 +87,10 @@
         img.replaceWith(face);
       }, { once: true });
       body.append(img);
-    } else {
+    } else if (project.camera) {
       body.append(cameraFace());
+    } else {
+      body.append(el("span", "critter-face", project.label));
     }
     body.append(el("span", "critter-label", project.label), el("span", "critter-title", project.title));
 
@@ -103,62 +105,12 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Footprints: a canvas behind the cards. Prints fade out over FADE_MS.
-  // ---------------------------------------------------------------------------
-
-  const tracks = (() => {
-    const ctx = tracksCanvas.getContext("2d");
-    const FADE_MS = 9000;
-    const MAX_PRINTS = 600;
-    let prints = [];
-    let dpr = 1;
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      tracksCanvas.width = Math.round(window.innerWidth * dpr);
-      tracksCanvas.height = Math.round(window.innerHeight * dpr);
-    }
-
-    function add(x, y, angle) {
-      prints.push({ x, y, angle, born: performance.now() });
-      if (prints.length > MAX_PRINTS) prints = prints.slice(-MAX_PRINTS);
-    }
-
-    function draw(now) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, tracksCanvas.width, tracksCanvas.height);
-      prints = prints.filter((p) => now - p.born < FADE_MS);
-      for (const p of prints) {
-        const life = 1 - (now - p.born) / FADE_MS;
-        ctx.globalAlpha = 0.32 * life;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.fillStyle = "#1f2320";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 3.2, 1.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function clear() {
-      prints = [];
-      ctx.clearRect(0, 0, tracksCanvas.width, tracksCanvas.height);
-    }
-
-    return { resize, add, draw, clear };
-  })();
-
-  // ---------------------------------------------------------------------------
   // Critter behaviour
   // ---------------------------------------------------------------------------
 
   const WALK_SPEED = [26, 48];      // px/s
   const WALK_TIME = [2.2, 6.5];     // s
   const IDLE_TIME = [1.2, 4.5];     // s
-  const STRIDE_PX = 16;             // distance between footprints
   const EDGE = 40;                  // keep-away margin from the field edges
 
   class Critter {
@@ -177,8 +129,6 @@
       this.timer = 0.6 + index * 0.35;
       this.targetHeading = this.heading;
       this.held = false;
-      this.stride = 0;
-      this.footSide = 1;
       this.lookPhase = rand(0, 10);
 
       const hold = () => { this.held = true; card.item.classList.add("is-held"); };
@@ -263,20 +213,6 @@
       const dy = Math.sin(this.heading) * this.speed * dt;
       this.x = clamp(this.x + dx, bounds.left, bounds.right - this.w);
       this.y = clamp(this.y + dy, bounds.top, bounds.bottom - this.h);
-
-      // Footprints, alternating left and right of the walking line.
-      this.stride += Math.hypot(dx, dy);
-      if (this.stride >= STRIDE_PX) {
-        this.stride = 0;
-        this.footSide *= -1;
-        const side = this.heading + Math.PI / 2;
-        const off = 5 * this.footSide;
-        tracks.add(
-          this.x + this.w / 2 + Math.cos(side) * off,
-          this.y + this.h - 4 + Math.sin(side) * off,
-          this.heading,
-        );
-      }
     }
 
     render(time) {
@@ -372,7 +308,6 @@
       c.y = clamp(c.y, bounds.top, Math.max(bounds.top, bounds.bottom - c.h));
       c.render(t);
     }
-    tracks.draw(now);
     rafId = requestAnimationFrame(frame);
   }
 
@@ -405,13 +340,11 @@
     if (mode === "roam") {
       critters.forEach((c) => c.measure());
       bounds = computeBounds();
-      tracks.resize();
       scatter();
       critters.forEach((c, i) => { c.enter("idle", 0.4 + i * 0.3); c.render(0); });
       if (!sheet.open) startLoop();
     } else {
       stopLoop();
-      tracks.clear();
       critters.forEach((c) => c.card.item.classList.remove("is-walking"));
     }
   }
@@ -422,7 +355,6 @@
     if (mode !== "roam") return;
     critters.forEach((c) => c.measure());
     bounds = computeBounds();
-    tracks.resize();
   });
 
   // Pause when the tab is hidden; resume where they left off.
@@ -443,7 +375,6 @@
   const stageHint = document.getElementById("stage-hint");
   const stageOpen = document.getElementById("stage-open");
   const stageFoot = stageOpen.parentElement;
-  let openedFromPage = false;
 
   /*
    * Styles added inside a frame at runtime, so the original files stay unchanged.
@@ -478,18 +409,36 @@
     stage.replaceChildren();
 
     if (view.gallery) {
-      const gallery = el("div", "stage-gallery");
+      const scroller = el("div", "stage-gallery");
+      const gallery = el("div", "gallery-columns");
+      scroller.append(gallery);
       for (const image of view.gallery) {
+        // Video files (.mp4, .webm) play inline; everything else is an image.
+        if (/\.(mp4|webm)$/i.test(image.src)) {
+          const video = el("video");
+          video.src = image.src;
+          video.controls = true;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.setAttribute("aria-label", image.alt || "");
+          gallery.append(video);
+          continue;
+        }
         const img = el("img");
         img.src = image.src;
         img.alt = image.alt;
-        img.width = image.w;
-        img.height = image.h;
+        // Sizes are optional; when given they stop the gallery jumping as images load.
+        if (image.w && image.h) {
+          img.width = image.w;
+          img.height = image.h;
+        }
         img.loading = "lazy";
         img.decoding = "async";
         gallery.append(img);
       }
-      stage.append(gallery);
+      stage.append(scroller);
       stageOpen.hidden = true;
     } else {
       const iframe = el("iframe");
@@ -565,19 +514,17 @@
     else closeSheet();
   }
 
-  // Clicking a card is a normal link to #id; remember it so Close can go "back".
-  list.addEventListener("click", (event) => {
-    if (event.target.closest(".critter-link")) openedFromPage = true;
-  });
-
+  /*
+   * Closing never waits on browser history. Earlier versions went "back" to
+   * clear the #project from the address, but a sketch inside a frame can add
+   * its own history entries, so "back" could be used up by the frame and the
+   * sheet stayed open. Now the sheet closes first, then the address is tidied
+   * in place. Tradeoff: after closing, the browser Back button has one step
+   * that changes nothing visible.
+   */
   function leaveSheet() {
-    if (openedFromPage) {
-      openedFromPage = false;
-      history.back(); // fires hashchange, which closes the sheet
-    } else {
-      history.replaceState(null, "", location.pathname + location.search);
-      closeSheet();
-    }
+    closeSheet();
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
 
   document.getElementById("sheet-close").addEventListener("click", leaveSheet);
