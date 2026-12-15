@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taylor Urbshott, Creative Coding</title>
+  <meta name="description" content="Creative Coding coursework by Taylor Urbshott, fall 2026: p5.js sketches, pen-plotter prints, hand tracking and a thermal-printer to-do list.">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <!--
+    Showcase layer built by Claude. Taylor's coursework lives untouched in /original/
+    and is shown here through frames. Project data: assets/projects.js.
+  -->
+  <header class="masthead">
+    <div class="masthead-text">
+      <h1>Taylor Urbshott</h1>
+      <p>Creative Coding, fall 2026. <span id="field-hint"></span></p>
+    </div>
+    <div class="layout-toggle" role="group" aria-label="Layout">
+      <button type="button" data-mode="roam" aria-pressed="true">Let them roam</button>
+      <button type="button" data-mode="line" aria-pressed="false">Line them up</button>
+    </div>
+  </header>
+
+  <main id="field" class="field" aria-label="Projects">
+    <canvas id="tracks" class="tracks" aria-hidden="true"></canvas>
+    <ul id="critters" class="critters"></ul>
+  </main>
+
+  <footer class="colophon">
+    <p>Projects by Taylor Urbshott. Site built with Claude. <a href="original/">See the original site</a></p>
+  </footer>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div>
+        <p id="sheet-label" class="sheet-label"></p>
+        <h2 id="sheet-title"></h2>
+      </div>
+      <button type="button" class="sheet-close" id="sheet-close">Close</button>
+    </div>
+    <div class="sheet-body">
+      <nav class="sheet-views" aria-label="Pieces in this project">
+        <ul id="sheet-views"></ul>
+      </nav>
+      <section class="sheet-stage" aria-live="polite">
+        <div id="stage" class="stage"></div>
+        <div class="stage-foot">
+          <p id="stage-hint" class="stage-hint"></p>
+          <a id="stage-open" class="stage-open" target="_blank" rel="noopener">Open on its own page</a>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="noscript">This page needs JavaScript to show the projects. <a href="original/">Browse the plain list instead.</a></p>
+  </noscript>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
